@@ -57,10 +57,10 @@ jobs:
         run: |
           opencode run --standalone --auto --archived --format json \
             --model opencode/deepseek-v4.1-flash \
-            "You run in GitHub Actions for issue #${ISSUE_NUMBER} of ${GITHUB_REPOSITORY}. List the names of the skills available to you (from your skill tool), then read the issue with: gh issue view ${ISSUE_NUMBER} --json title,body. Do not post comments. Reply with the skill list and a one-sentence summary of the issue." \
+            "Use your skill tool to load the skill named to-spec and quote its description line. Then list every skill name your skill tool reports as available. Do not post comments." \
             < /dev/null | tee "$RUNNER_TEMP/out.jsonl"
           echo '--- types'
-          jq -r '.type' "$RUNNER_TEMP/out.jsonl" | sort | uniq -c
+          jq -r 'select(.type=="tool_use") | .part.tool + " " + (.part.state.input|tostring)' "$RUNNER_TEMP/out.jsonl"; jq -r '.type' "$RUNNER_TEMP/out.jsonl" | sort | uniq -c
           echo '--- first lines'
           head -c 3000 "$RUNNER_TEMP/out.jsonl"
           echo '--- last text'
